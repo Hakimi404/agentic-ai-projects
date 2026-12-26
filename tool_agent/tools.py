@@ -2,6 +2,7 @@
 
 import ast
 import operator
+import time
 
 import requests
 from langchain_core.tools import tool
@@ -34,7 +35,16 @@ def calculate(expression):
 
 
 def fetch(url, **params):
-    response = requests.get(url, params=params, headers=HEADERS, timeout=15)
+    """Try up to three times, but only when waiting can help: no connection, too many requests, server trouble."""
+    for wait in (1, 3, None):
+        try:
+            response = requests.get(url, params=params, headers=HEADERS, timeout=15)
+            if wait is None or (response.status_code != 429 and response.status_code < 500):
+                break
+        except (requests.ConnectionError, requests.Timeout):
+            if wait is None:
+                raise
+        time.sleep(wait)
     response.raise_for_status()
     return response.json()
 

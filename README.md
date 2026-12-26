@@ -40,6 +40,7 @@ Twenty questions are few, so a difference of two can be chance. All three search
 
 - **Calculator without `eval`:** the model writes the expression, so `eval` would run any code. The calculator only accepts numbers and arithmetic, and it refuses huge powers.
 - **Errors go to the model:** a failed tool does not stop the agent. The model reads the error and can try something else.
+- **Busy services get a second chance:** weather and Wikipedia are asked up to three times, but not after an error that waiting cannot fix.
 - **Every loop has a limit:** the agent stops after 8 steps and the research team after 3 drafts.
 - **The way is decided by code:** in the support router the model only sorts the message. Whether a person takes over is a normal `if` that can be tested.
 

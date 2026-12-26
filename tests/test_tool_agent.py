@@ -1,4 +1,5 @@
 import pytest
+import requests
 
 from tests.fakes import FakeModel, tool_call
 from tool_agent import tools
@@ -55,3 +56,32 @@ def test_weather(monkeypatch):
     assert tools.weather.invoke({"city": "Oslo"}) == "Oslo, Norway: -3 °C, light snow. Today -6 to -1 °C."
     monkeypatch.setattr(tools, "fetch", lambda url, **params: {})
     assert "No place" in tools.weather.invoke({"city": "Xyz"})
+
+
+def answers(monkeypatch, *codes):
+    """Let the internet answer with these status codes. Returns the waiting times."""
+    left, waits = list(codes), []
+
+    def get(url, **options):
+        code = left.pop(0)
+        if code is None:
+            raise requests.ConnectionError("offline")
+        response = requests.Response()
+        response.status_code, response._content = code, b'{"ok": true}'
+        return response
+    monkeypatch.setattr(tools.requests, "get", get)
+    monkeypatch.setattr(tools.time, "sleep", waits.append)
+    return waits
+
+
+def test_fetch_tries_again_when_the_service_is_busy(monkeypatch):
+    waits = answers(monkeypatch, None, 503, 200)
+    assert tools.fetch("https://example.com") == {"ok": True} and waits == [1, 3]
+
+
+@pytest.mark.parametrize("codes, tries", [((404,), 1), ((500, 500, 500), 3), ((None, None, None), 3)])
+def test_fetch_gives_up(monkeypatch, codes, tries):
+    waits = answers(monkeypatch, *codes)
+    with pytest.raises(requests.RequestException):
+        tools.fetch("https://example.com")
+    assert len(waits) == tries - 1
