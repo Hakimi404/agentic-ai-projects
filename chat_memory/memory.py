@@ -1,4 +1,4 @@
-"""Four ways for a chatbot to remember. Each one decides which messages the model sees."""
+"""Five ways for a chatbot to remember. Each one decides which messages the model sees."""
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
@@ -35,6 +35,23 @@ class WindowMemory(FullMemory):
 
     def messages(self):
         return self.history[-2 * self.turns:]
+
+
+class BudgetMemory(FullMemory):
+    """Keeps as many of the last turns as fit into a number of characters. The price of a prompt has a limit."""
+
+    def __init__(self, characters=2000):
+        super().__init__()
+        self.characters = characters
+
+    def messages(self):
+        start, used = len(self.history), 0
+        while start:
+            used += sum(len(m.text) for m in self.history[start - 2:start])
+            if used > self.characters:
+                break
+            start -= 2
+        return self.history[start:]
 
 
 class SummaryMemory(FullMemory):

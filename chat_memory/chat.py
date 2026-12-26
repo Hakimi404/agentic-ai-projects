@@ -7,7 +7,7 @@ import argparse
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from chat_memory.memory import FullMemory, NoMemory, SummaryMemory, WindowMemory
+from chat_memory.memory import BudgetMemory, FullMemory, NoMemory, SummaryMemory, WindowMemory
 
 SYSTEM = SystemMessage("You are a friendly assistant. Keep your answers short.")
 
@@ -28,10 +28,10 @@ def main():
     from model import get_model
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--memory", choices=["none", "full", "window", "summary"], default="full")
+    parser.add_argument("--memory", choices=["none", "full", "window", "budget", "summary"], default="full")
     choice = parser.parse_args().memory
     model = get_model()
-    memory = {"none": NoMemory, "full": FullMemory, "window": WindowMemory,
+    memory = {"none": NoMemory, "full": FullMemory, "window": WindowMemory, "budget": BudgetMemory,
               "summary": lambda: SummaryMemory(model)}[choice]()
     bot = Chatbot(model, memory)
     print("Empty line to stop.")

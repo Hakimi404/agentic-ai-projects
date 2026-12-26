@@ -1,5 +1,5 @@
 from chat_memory.chat import Chatbot
-from chat_memory.memory import FullMemory, NoMemory, SummaryMemory, WindowMemory
+from chat_memory.memory import BudgetMemory, FullMemory, NoMemory, SummaryMemory, WindowMemory
 from tests.fakes import FakeModel
 
 
@@ -21,6 +21,12 @@ def test_full_memory_sees_everything():
 
 def test_window_memory_forgets_old_turns():
     assert talk(WindowMemory(turns=1))[1:] == ["question 3", "answer 3", "question 4"]
+
+
+def test_budget_memory_keeps_whole_turns_that_fit():
+    # One turn "question 3" + "answer 3" has 18 characters
+    assert talk(BudgetMemory(characters=40))[1:] == ["question 2", "answer 2", "question 3", "answer 3", "question 4"]
+    assert talk(BudgetMemory(characters=17))[1:] == ["question 4"]
 
 
 def test_summary_memory_shortens_old_turns():

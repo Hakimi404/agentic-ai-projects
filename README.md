@@ -7,7 +7,7 @@ Six small projects with LangChain and LangGraph, from a simple chain to a team o
 | Project | What it shows | Run it |
 |---|---|---|
 | [Postcard chain](postcard_chain) | Three prompts in a row, each uses the results before it | `python -m postcard_chain.chain "Lisbon"` |
-| [Chat memory](chat_memory) | Four kinds of memory: none, full, window, summary | `python -m chat_memory.chat --memory window` |
+| [Chat memory](chat_memory) | Five kinds of memory: none, full, window, budget, summary | `python -m chat_memory.chat --memory window` |
 | [Tool agent](tool_agent) | An agent loop with a calculator, weather and Wikipedia | `python -m tool_agent.agent "How much warmer is Cairo than Oslo?"` |
 | [Bike shop RAG](bike_shop_rag) | Search in documents, answers with sources, follow-up questions | `python -m bike_shop_rag.chat` |
 | [Support router](support_router) | A graph that sorts messages and waits for a person if it is unsure | `python -m support_router.graph "I was charged twice!"` |
