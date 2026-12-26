@@ -1,6 +1,7 @@
 import pytest
 
 from bike_shop_rag.chat import ShopChat
+from bike_shop_rag import evaluate
 from bike_shop_rag.evaluate import QUESTIONS
 from bike_shop_rag.search import Chunk, Index, load_chunks
 from tests.fakes import FakeModel
@@ -45,3 +46,9 @@ def test_follow_up_question_is_rewritten_before_the_search(index):
     _, sources = chat.ask("And the deposit?")
     assert sources[0].title == "Deposit"
     assert "32 euros" in model.seen[1][0].text
+
+
+def test_mean_reciprocal_rank(monkeypatch):
+    index = Index([Chunk("a", "Lamps", "red lamp"), Chunk("b", "Bells", "red loud bell with a long text")])
+    monkeypatch.setattr(evaluate, "QUESTIONS", [("lamp", "Lamps"), ("red", "Bells"), ("xqzw", "Bells")])
+    assert evaluate.mean_reciprocal_rank(index, "keyword") == (1 + 1 / 2 + 0) / 3

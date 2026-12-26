@@ -28,11 +28,13 @@ The tests and the search comparison below need no key. For everything else, set 
 
 `python -m bike_shop_rag.evaluate` asks 20 questions about 15 paragraphs and counts how often the right paragraph is found:
 
-| Search | First place | Top 3 |
-|---|---|---|
-| Keyword (BM25) | 15 of 20 | 17 of 20 |
-| Vector (three-letter pieces) | 15 of 20 | 17 of 20 |
-| Hybrid (both rankings together) | **17 of 20** | 17 of 20 |
+| Search | First place | Top 3 | Mean reciprocal rank |
+|---|---|---|---|
+| Keyword (BM25) | 15 of 20 | 17 of 20 | 0.79 |
+| Vector (three-letter pieces) | 15 of 20 | 17 of 20 | 0.82 |
+| Hybrid (both rankings together) | **17 of 20** | 17 of 20 | 0.87 |
+
+The mean reciprocal rank also counts lower places: second place gives half a point, third place a third.
 
 Twenty questions are few, so a difference of two can be chance. All three searches compare letters and words, not meaning. That is why the hybrid search misses questions such as "Is financing possible?", where the document says "monthly instalments". A trained embedding model should help there.
 

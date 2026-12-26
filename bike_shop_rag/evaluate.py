@@ -34,12 +34,22 @@ def hits(index, method, limit):
     return sum(title in [c.title for c in index.search(question, limit, method)] for question, title in QUESTIONS)
 
 
+def mean_reciprocal_rank(index, method):
+    """1 if the right paragraph always comes first, 0.5 if it always comes second, and so on."""
+    total = 0
+    for question, title in QUESTIONS:
+        titles = [c.title for c in index.search(question, len(index.chunks), method)]
+        total += 1 / (titles.index(title) + 1) if title in titles else 0
+    return total / len(QUESTIONS)
+
+
 if __name__ == "__main__":
     index = Index(load_chunks())
-    print("{0} questions, {1} paragraphs\n{2:10} {3:>6} {4:>6}".format(
-        len(QUESTIONS), len(index.chunks), "search", "top 1", "top 3"))
+    print("{0} questions, {1} paragraphs\n{2:10} {3:>6} {4:>6} {5:>6}".format(
+        len(QUESTIONS), len(index.chunks), "search", "top 1", "top 3", "MRR"))
     for method in ("keyword", "vector", "hybrid"):
-        print("{0:10} {1:6} {2:6}".format(method, hits(index, method, 1), hits(index, method, 3)))
+        print("{0:10} {1:6} {2:6} {3:6.2f}".format(
+            method, hits(index, method, 1), hits(index, method, 3), mean_reciprocal_rank(index, method)))
     print("\nNot in the top 3 of the hybrid search:")
     for question, title in QUESTIONS:
         if title not in [c.title for c in index.search(question)]:
