@@ -25,10 +25,9 @@ def run_agent(model, question, tools=TOOLS, max_steps=8, on_step=lambda name, ar
             return reply.text
         for call in reply.tool_calls:
             # A failed tool must not stop the agent: the model reads the error and can react
+            tool = by_name.get(call["name"])
             try:
-                result = by_name[call["name"]].invoke(call["args"])
-            except KeyError:
-                result = "Error: there is no tool called {0}".format(call["name"])
+                result = tool.invoke(call["args"]) if tool else "Error: there is no tool called " + call["name"]
             except Exception as error:
                 result = "Error: {0}".format(error)
             on_step(call["name"], call["args"], result)

@@ -31,6 +31,14 @@ def test_agent_survives_errors_and_unknown_tools():
     assert steps[0].startswith("Error: division") and "no tool called email" in steps[1]
 
 
+def test_missing_data_inside_a_tool_is_not_reported_as_a_missing_tool(monkeypatch):
+    monkeypatch.setattr(tools, "fetch", lambda url, **params: {"results": [{"name": "Oslo"}]})
+    steps = []
+    model = FakeModel(answers=[tool_call("weather", city="Oslo"), "Sorry"], seen=[])
+    run_agent(model, "?", on_step=lambda *step: steps.append(step[2]))
+    assert steps == ["Error: 'latitude'"]
+
+
 def test_agent_stops_after_max_steps():
     model = FakeModel(answers=[tool_call("calculator", expression="1") for _ in range(3)], seen=[])
     with pytest.raises(RuntimeError):
