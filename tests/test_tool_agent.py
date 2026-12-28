@@ -40,6 +40,20 @@ def test_missing_data_inside_a_tool_is_not_reported_as_a_missing_tool(monkeypatc
     assert steps == ["Error: 'latitude'"]
 
 
+def test_same_question_goes_to_a_service_only_once(monkeypatch):
+    asked = []
+
+    def fetch(url, **params):
+        asked.append(params["name"])
+        if len(asked) == 1:
+            raise requests.ConnectionError
+        return {}
+    monkeypatch.setattr(tools, "fetch", fetch)
+    model = FakeModel(answers=[tool_call("weather", city="Oslo") for _ in range(3)] + ["Done"], seen=[])
+    assert run_agent(model, "?") == "Done"
+    assert asked == ["Oslo", "Oslo"]    # again after the error, but not after the answer
+
+
 def test_agent_stops_after_max_steps():
     model = FakeModel(answers=[tool_call("calculator", expression="1") for _ in range(3)], seen=[])
     with pytest.raises(RuntimeError):

@@ -17,7 +17,7 @@ SYSTEM = SystemMessage(
 def run_agent(model, question, tools=TOOLS, max_steps=8, on_step=lambda name, args, result: None):
     by_name = {tool.name: tool for tool in tools}
     model = model.bind_tools(tools)
-    messages = [SYSTEM, HumanMessage(question)]
+    messages, known = [SYSTEM, HumanMessage(question)], {}
     for _ in range(max_steps):
         reply = model.invoke(messages)
         messages.append(reply)
@@ -26,8 +26,14 @@ def run_agent(model, question, tools=TOOLS, max_steps=8, on_step=lambda name, ar
         for call in reply.tool_calls:
             # A failed tool must not stop the agent: the model reads the error and can react
             tool = by_name.get(call["name"])
+            same = (call["name"], repr(sorted(call["args"].items())))
             try:
-                result = tool.invoke(call["args"]) if tool else "Error: there is no tool called " + call["name"]
+                if same in known:       # models like to ask twice, but the service should not have to answer twice
+                    result = known[same]
+                elif tool:
+                    result = known[same] = tool.invoke(call["args"])
+                else:
+                    result = "Error: there is no tool called " + call["name"]
             except Exception as error:
                 result = "Error: {0}".format(error)
             on_step(call["name"], call["args"], result)
