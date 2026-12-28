@@ -66,7 +66,9 @@ def build_graph(model, checkpointer=None):
         return answer
 
     def human(state):
-        reply = interrupt({"message": state["message"], "category": state["category"], "angry": state["angry"]})
+        reply = ""
+        while not reply.strip():    # Enter pressed by accident must not send an empty answer to the customer
+            reply = interrupt({"message": state["message"], "category": state["category"], "angry": state["angry"]})
         return {"answer": reply, "steps": ["human"]}
 
     graph = StateGraph(State)
@@ -88,7 +90,7 @@ def main():
         raise SystemExit(__doc__)
     app, config = build_graph(get_model()), {"configurable": {"thread_id": "1"}}
     state = app.invoke({"message": " ".join(sys.argv[1:])}, config)
-    if "__interrupt__" in state:
+    while "__interrupt__" in state:
         print("A person is needed:", state["__interrupt__"][0].value)
         state = app.invoke(Command(resume=input("Your answer: ")), config)
     print("{0}\n\nWay: {1} (confidence {2})".format(state["answer"], " -> ".join(state["steps"]), state["confidence"]))

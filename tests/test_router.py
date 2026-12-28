@@ -29,5 +29,7 @@ def test_graph_waits_for_a_person(sort):
     app = build_graph(FakeModel(answers=[sort], seen=[]))
     state = app.invoke({"message": "This is the third time!"}, CONFIG)
     assert "answer" not in state and state["__interrupt__"][0].value["message"] == "This is the third time!"
+    state = app.invoke(Command(resume="  "), CONFIG)
+    assert "answer" not in state and "__interrupt__" in state
     state = app.invoke(Command(resume="I am sorry, I will call you."), CONFIG)
     assert state["answer"] == "I am sorry, I will call you." and state["steps"] == ["classify", "human"]
