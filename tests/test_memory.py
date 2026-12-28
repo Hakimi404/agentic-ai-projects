@@ -1,4 +1,5 @@
 from chat_memory.chat import Chatbot
+from chat_memory.compare import measure
 from chat_memory.memory import BudgetMemory, FullMemory, NoMemory, SummaryMemory, WindowMemory
 from tests.fakes import FakeModel
 
@@ -27,6 +28,18 @@ def test_budget_memory_keeps_whole_turns_that_fit():
     # One turn "question 3" + "answer 3" has 18 characters
     assert talk(BudgetMemory(characters=40))[1:] == ["question 2", "answer 2", "question 3", "answer 3", "question 4"]
     assert talk(BudgetMemory(characters=17))[1:] == ["question 4"]
+
+
+def test_compare_counts_every_request_and_character():
+    # Three questions: 54 characters of system prompt, 100 per question, 500 per remembered turn
+    assert measure("none", 3) == {"requests": 3, "read": 3 * 154, "last": 154, "remembered": 0}
+    assert measure("full", 3) == {"requests": 3, "read": 3 * 154 + 3 * 500, "last": 1154, "remembered": 3}
+
+
+def test_summary_pays_off_only_in_long_chats():
+    assert measure("summary", 6)["read"] > measure("full", 6)["read"]
+    assert measure("summary", 20)["read"] < measure("full", 20)["read"]
+    assert measure("summary", 20)["requests"] == 20 + 18
 
 
 def test_summary_memory_shortens_old_turns():
