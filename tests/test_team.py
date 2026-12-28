@@ -28,6 +28,12 @@ def test_good_draft_is_accepted_at_once():
     assert "WHO BUILT IT?" in prompts(model, "Write")[0] and "WHEN WAS IT POPULAR?" in prompts(model, "Write")[0]
 
 
+def test_plan_keeps_numbers_in_questions_and_drops_repeated_ones():
+    plan = "1. 19th century bikes?\n2) 1960s bikes?\n\n- Who built them?\n* Who built them?"
+    state = build_team(role_model(["OK"], plan), str.upper).invoke({"topic": "Bikes"})
+    assert state["questions"] == ["19th century bikes?", "1960s bikes?", "Who built them?"]
+
+
 def test_critic_sends_the_draft_back():
     model = role_model(["Add a year", "OK"])
     state = build_team(model, str.upper).invoke({"topic": "Bikes"})

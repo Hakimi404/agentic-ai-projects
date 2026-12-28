@@ -5,6 +5,7 @@
 python -m research_team.team "Why did the penny-farthing disappear?"
 """
 
+import re
 import sys
 from operator import add
 from typing import Annotated, TypedDict
@@ -35,8 +36,11 @@ def build_team(model, search):
         return model.invoke(prompt.format(**values)).text.strip()
 
     def plan(state):
-        lines = [line.lstrip("-*0123456789. ").strip() for line in ask(PLAN, topic=state["topic"], limit=MAX_QUESTIONS).splitlines()]
-        return {"questions": [line for line in lines if line][:MAX_QUESTIONS] or [state["topic"]], "drafts": 0}
+        # Only the number of the list goes away: "1. 19th century bikes" must not become "th century bikes"
+        lines = [re.sub(r"^\s*([-*]|\d+[.)])\s+", "", line).strip()
+                 for line in ask(PLAN, topic=state["topic"], limit=MAX_QUESTIONS).splitlines()]
+        questions = list(dict.fromkeys(line for line in lines if line))    # each question only once
+        return {"questions": questions[:MAX_QUESTIONS] or [state["topic"]], "drafts": 0}
 
     def send_researchers(state):
         return [Send("research", {"question": question}) for question in state["questions"]]
