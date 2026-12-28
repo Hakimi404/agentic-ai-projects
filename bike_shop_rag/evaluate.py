@@ -47,7 +47,7 @@ if __name__ == "__main__":
     index = Index(load_chunks())
     print("{0} questions, {1} paragraphs\n{2:10} {3:>6} {4:>6} {5:>6}".format(
         len(QUESTIONS), len(index.chunks), "search", "top 1", "top 3", "MRR"))
-    for method in ("keyword", "vector", "hybrid"):
+    for method in ("keyword", "vector", "diverse", "hybrid"):
         print("{0:10} {1:6} {2:6} {3:6.2f}".format(
             method, hits(index, method, 1), hits(index, method, 3), mean_reciprocal_rank(index, method)))
     print("\nNot in the top 3 of the hybrid search:")

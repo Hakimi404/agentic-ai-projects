@@ -16,7 +16,7 @@ def test_every_expected_paragraph_exists(index):
     assert {title for _, title in QUESTIONS} == {c.title for c in index.chunks}
 
 
-@pytest.mark.parametrize("method", ["keyword", "vector", "hybrid"])
+@pytest.mark.parametrize("method", ["keyword", "vector", "diverse", "hybrid"])
 def test_easy_question(index, method):
     assert index.search("full inspection of brakes and gears", 1, method)[0].title == "Inspection"
 
@@ -29,7 +29,8 @@ def test_diverse_search_skips_repetition():
     index = Index([Chunk("a", "Lamps", "red lamp for bikes"), Chunk("b", "Lamps", "red lamp for bikes"),
                    Chunk("c", "Bells", "loud bell"), Chunk("d", "Lamp holder", "holder for a lamp")])
     assert {c.source for c in index.search("red lamp", 2, "vector")} == {"a", "b"}
-    assert [c.source for c in index.search_diverse("red lamp", 2, balance=0.5)] == ["a", "d"]
+    assert [index.chunks[i].source for i in index.diverse("red lamp", balance=0.5)[:2]] == ["a", "d"]
+    assert len(index.search("red lamp", 2, "diverse")) == 2
 
 
 def test_chat_returns_only_cited_sources(index):

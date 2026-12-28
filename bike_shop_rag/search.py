@@ -89,16 +89,16 @@ class Index:
                 points[i] += 1 / (60 + place)
         return self._ranking(points)
 
-    def search(self, question, limit=3, method="hybrid"):
-        return [self.chunks[i] for i in getattr(self, method)(question)[:limit]]
-
-    def search_diverse(self, question, limit=3, balance=0.7):
+    def diverse(self, question, balance=0.7):
         """MMR: prefer chunks that fit the question but do not repeat what was already chosen."""
         query = self._vector(Counter(letters(question)))
         left, chosen = self.vector(question), []
-        while left and len(chosen) < limit:
+        while left:
             best = max(left, key=lambda i: balance * self._similarity(query, self.vectors[i]) - (1 - balance) * max(
                 (self._similarity(self.vectors[i], self.vectors[j]) for j in chosen), default=0))
             chosen.append(best)
             left.remove(best)
-        return [self.chunks[i] for i in chosen]
+        return chosen
+
+    def search(self, question, limit=3, method="hybrid"):
+        return [self.chunks[i] for i in getattr(self, method)(question)[:limit]]
